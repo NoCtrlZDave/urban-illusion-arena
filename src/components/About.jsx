@@ -1,10 +1,13 @@
 import { useRef } from 'react';
 import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { Sparkles, Eye, Users } from 'lucide-react';
 import { BUSINESS } from '../data.js';
 import { usePrefersReducedMotion } from '../hooks/useMedia.js';
 import AmbientVideo from './AmbientVideo.jsx';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const pillars = [
   { n: '01', icon: Eye, title: 'Perception, playful.', text: 'An experience built around the simple thrill of not quite believing what is in front of you.' },
@@ -18,26 +21,24 @@ export default function About() {
 
   useGSAP(() => {
     if (reduced) return;
-    gsap.fromTo('.about-title .line > span', { yPercent: 110 }, {
-      yPercent: 0, stagger: 0.12, duration: 1.05, ease: 'power3.out',
-      scrollTrigger: { trigger: '.about-title', start: 'top 82%' },
-    });
-    gsap.fromTo('.about-lede', { opacity: 0, y: 30 }, {
-      opacity: 1, y: 0, duration: 0.9, ease: 'power3.out',
-      scrollTrigger: { trigger: '.about-lede', start: 'top 85%' },
-    });
-    gsap.fromTo('.about-pillar', { opacity: 0, y: 48 }, {
-      opacity: 1, y: 0, duration: 0.8, stagger: 0.12, ease: 'power3.out',
-      scrollTrigger: { trigger: '.about-pillars', start: 'top 82%' },
-    });
-    gsap.fromTo('.about-media-frame', { opacity: 0, y: 40, scale: 0.98 }, {
-      opacity: 1, y: 0, scale: 1, duration: 1.1, ease: 'power3.out',
-      scrollTrigger: { trigger: '.about-media-frame', start: 'top 82%' },
-    });
-    gsap.to('.about-media-parallax', {
-      yPercent: -10, ease: 'none',
-      scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'bottom top', scrub: true },
-    });
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({
+        defaults: { ease: 'power3.out' },
+        scrollTrigger: { trigger: root.current, start: 'top 72%', once: true },
+      });
+      tl.fromTo('.about-label', { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.7 })
+        .fromTo('.about-title .line > span', { yPercent: 115 }, { yPercent: 0, stagger: 0.12, duration: 1.0 }, 0.05)
+        .fromTo('.about-media-frame', { autoAlpha: 0, y: 36, scale: 0.985 }, { autoAlpha: 1, y: 0, scale: 1, duration: 1.1 }, 0.15)
+        .fromTo('.about-lede', { autoAlpha: 0, y: 26 }, { autoAlpha: 1, y: 0, duration: 0.8 }, 0.35)
+        .fromTo('.about-pillar', { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, stagger: 0.1, duration: 0.75 }, 0.45);
+
+      // gentle parallax on the media (contained, no layout shift)
+      gsap.to('.about-media-parallax', {
+        yPercent: -10, ease: 'none',
+        scrollTrigger: { trigger: '.about-media-frame', start: 'top bottom', end: 'bottom top', scrub: true },
+      });
+    }, root);
+    return () => ctx.revert();
   }, { scope: root, dependencies: [reduced] });
 
   return (
@@ -45,7 +46,7 @@ export default function About() {
       <div className="container-shell">
         <div className="about-top">
           <div className="about-title-wrap">
-            <span className="label">02 / Introducing the arena</span>
+            <span className="label about-label">02 / Introducing the arena</span>
             <h2 className="about-title display">
               <span className="line"><span>STEP OUT OF</span></span>
               <span className="line"><span>THE <em>ORDINARY.</em></span></span>

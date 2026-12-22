@@ -15,22 +15,23 @@ export default function Finale() {
 
   useGSAP(() => {
     if (reduced) return;
-    gsap.fromTo('.finale-line > span', { yPercent: 115 }, {
-      yPercent: 0, stagger: 0.12, duration: 1.15, ease: 'power3.out',
-      scrollTrigger: { trigger: '.finale-title', start: 'top 82%' },
-    });
-    gsap.fromTo('.finale-desc', { opacity: 0, y: 30 }, {
-      opacity: 1, y: 0, duration: 0.9, ease: 'power3.out',
-      scrollTrigger: { trigger: '.finale-desc', start: 'top 90%' },
-    });
-    gsap.fromTo('.finale-actions', { opacity: 0, y: 24 }, {
-      opacity: 1, y: 0, duration: 0.8, ease: 'power3.out',
-      scrollTrigger: { trigger: '.finale-actions', start: 'top 92%' },
-    });
-    gsap.to('.finale-media-parallax', {
-      yPercent: -10, ease: 'none',
-      scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'bottom top', scrub: true },
-    });
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({
+        defaults: { ease: 'power3.out' },
+        scrollTrigger: { trigger: root.current, start: 'top 72%', once: true },
+      });
+      tl.fromTo('.finale-label', { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.6 })
+        .fromTo('.finale-line > span', { yPercent: 115 }, { yPercent: 0, stagger: 0.12, duration: 1.1 }, 0.05)
+        .fromTo('.finale-desc', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.8 }, 0.25)
+        .fromTo('.finale-actions', { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.7 }, 0.4)
+        .fromTo('.finale-tagline', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8 }, 0.55);
+
+      gsap.to('.finale-media-parallax', {
+        yPercent: -10, ease: 'none',
+        scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'bottom top', scrub: true },
+      });
+    }, root);
+    return () => ctx.revert();
   }, { scope: root, dependencies: [reduced] });
 
   const goBooking = () => {
@@ -53,7 +54,7 @@ export default function Finale() {
         <div className="finale-video-vignette" />
       </div>
       <div className="finale-content container-shell">
-        <span className="label">07 / The invitation</span>
+        <span className="label finale-label">07 / The invitation</span>
         <h2 className="finale-title display">
           <span className="finale-line"><span>READY TO QUESTION</span></span>
           <span className="finale-line"><span>WHAT YOU <em>SEE?</em></span></span>
@@ -73,3 +74,4 @@ export default function Finale() {
     </section>
   );
 }
+

@@ -42,12 +42,19 @@ export default function App() {
     const onLoad = () => ScrollTrigger.refresh();
     window.addEventListener('load', onLoad);
 
-    // a delayed refresh to catch font swap/layout settle
-    const t = setTimeout(() => ScrollTrigger.refresh(), 400);
+    // delayed refresh passes to catch font swap/video metadata/layout settle
+    const t1 = setTimeout(() => ScrollTrigger.refresh(), 250);
+    const t2 = setTimeout(() => ScrollTrigger.refresh(), 1000);
+
+    // refresh when fonts are ready (prevents pin/trigger drift)
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => ScrollTrigger.refresh()).catch(() => {});
+    }
 
     return () => {
       window.removeEventListener('load', onLoad);
-      clearTimeout(t);
+      clearTimeout(t1);
+      clearTimeout(t2);
       if (lenis) {
         gsap.ticker.remove(lenis._raf);
         lenis.destroy();
@@ -76,3 +83,4 @@ export default function App() {
     </div>
   );
 }
+

@@ -1,9 +1,12 @@
 import { useRef } from 'react';
 import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { Baby, Heart, Users } from 'lucide-react';
 import { usePrefersReducedMotion } from '../hooks/useMedia.js';
 import AmbientVideo from './AmbientVideo.jsx';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const audiences = [
   { icon: Users, title: 'Friends', text: 'Turn an ordinary hangout into a story you will retell.' },
@@ -17,22 +20,23 @@ export default function Social() {
 
   useGSAP(() => {
     if (reduced) return;
-    gsap.fromTo('.social-title', { opacity: 0, y: 50 }, {
-      opacity: 1, y: 0, duration: 1, ease: 'power3.out',
-      scrollTrigger: { trigger: root.current, start: 'top 75%' },
-    });
-    gsap.fromTo('.social-audience', { opacity: 0, y: 40 }, {
-      opacity: 1, y: 0, stagger: 0.1, duration: 0.8, ease: 'power3.out',
-      scrollTrigger: { trigger: '.social-grid', start: 'top 85%' },
-    });
-    gsap.fromTo('.social-video-frame', { opacity: 0, y: 40, scale: 0.98 }, {
-      opacity: 1, y: 0, scale: 1, duration: 1.1, ease: 'power3.out',
-      scrollTrigger: { trigger: '.social-video-frame', start: 'top 82%' },
-    });
-    gsap.to('.social-video-parallax', {
-      yPercent: -10, ease: 'none',
-      scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'bottom top', scrub: true },
-    });
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({
+        defaults: { ease: 'power3.out' },
+        scrollTrigger: { trigger: root.current, start: 'top 74%', once: true },
+      });
+      tl.fromTo('.social-label', { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.6 })
+        .fromTo('.social-title', { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 1.0 }, 0.05)
+        .fromTo('.social-sub', { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.8 }, 0.2)
+        .fromTo('.social-audience', { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, stagger: 0.1, duration: 0.75 }, 0.35)
+        .fromTo('.social-video-frame', { autoAlpha: 0, y: 30, scale: 0.985 }, { autoAlpha: 1, y: 0, scale: 1, duration: 1.0 }, 0.2);
+
+      gsap.to('.social-video-parallax', {
+        yPercent: -10, ease: 'none',
+        scrollTrigger: { trigger: '.social-video-frame', start: 'top bottom', end: 'bottom top', scrub: true },
+      });
+    }, root);
+    return () => ctx.revert();
   }, { scope: root, dependencies: [reduced] });
 
   return (
@@ -44,7 +48,7 @@ export default function Social() {
       <div className="container-shell social-inner">
         <div className="social-layout">
           <div className="social-head">
-            <span className="label">04 / The social experience</span>
+            <span className="label social-label">04 / The social experience</span>
             <h2 className="social-title display">BETTER EXPERIENCES<br /><em>ARE SHARED.</em></h2>
             <p className="body-lg social-sub">The best moments are the ones you turn to each other and say, "did you see that?" Bring your people.</p>
             <div className="social-grid">

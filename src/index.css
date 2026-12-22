@@ -458,7 +458,7 @@ figure { margin: 0; }
 }
 
 /* ---------------- ABOUT ---------------- */
-.about { position: relative; overflow: hidden; background: #071114; }
+.about { position: relative; overflow: clip; background: #071114; z-index: 3; scroll-margin-top: 90px; }
 .about::before {
   content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
   background: linear-gradient(90deg, transparent, var(--line), transparent);
@@ -592,7 +592,7 @@ figure { margin: 0; }
 .lightbox-controls button:hover { border-color: var(--turquoise); color: var(--turquoise); }
 
 /* ---------------- SOCIAL ---------------- */
-.social { position: relative; overflow: hidden; background: #091416; padding-block: clamp(100px, 14vw, 200px); }
+.social { position: relative; overflow: clip; background: #091416; padding-block: clamp(100px, 14vw, 200px); z-index: 3; scroll-margin-top: 90px; }
 .social-bg { position: absolute; inset: 0; z-index: 0; }
 .social-glow { position: absolute; width: 60vw; height: 60vw; border-radius: 50%; top: -30vw; right: -20vw; background: radial-gradient(circle, rgba(122, 108, 255, 0.12), transparent 65%); filter: blur(40px); }
 .social-wordmark {
@@ -626,7 +626,7 @@ figure { margin: 0; }
 }
 
 /* ---------------- TICKETS ---------------- */
-.tickets { position: relative; background: var(--ink); overflow: hidden; }
+.tickets { position: relative; background: var(--ink); overflow: clip; z-index: 3; scroll-margin-top: 90px; }
 .tickets-glow { position: absolute; width: 50vw; height: 50vw; border-radius: 50%; left: -20vw; bottom: -25vw; background: radial-gradient(circle, rgba(47, 214, 198, 0.1), transparent 65%); filter: blur(60px); pointer-events: none; }
 .tickets-head { display: flex; justify-content: space-between; align-items: end; gap: 60px; margin-bottom: 80px; }
 .tickets-head h2 { font-size: clamp(48px, 7vw, 104px); margin-top: 26px; }
@@ -753,7 +753,7 @@ figure { margin: 0; }
 }
 
 /* ---------------- FINALE ---------------- */
-.finale { position: relative; min-height: 100svh; display: grid; place-items: center; background: #03090b; overflow: hidden; text-align: center; }
+.finale { position: relative; min-height: 100svh; display: grid; place-items: center; background: #03090b; overflow: clip; text-align: center; z-index: 3; scroll-margin-top: 90px; }
 .finale-bg { position: absolute; inset: 0; z-index: 0; }
 .finale-halo { position: absolute; inset: 0; background: radial-gradient(ellipse 55% 55% at 50% 50%, rgba(47, 214, 198, 0.12), transparent 70%); }
 .finale-spiral-bg { position: absolute; top: 50%; left: 50%; width: min(120vw, 1000px); height: min(120vw, 1000px); transform: translate(-50%, -50%); opacity: 0.7; }
@@ -797,6 +797,7 @@ figure { margin: 0; }
   background: #020708;
   color: var(--cream);
   overflow: clip;
+  z-index: 2;
 }
 .cj-pin {
   position: relative;
@@ -1407,10 +1408,11 @@ figure { margin: 0; }
 
 /* ---- Responsive ---- */
 @media (max-width: 1100px) {
-  .cj-reveal-layout { grid-template-columns: 1fr; gap: 36px; align-items: start; }
+  .cj-reveal-layout { grid-template-columns: 1fr; gap: 32px; align-items: start; }
   .cj-reveal-right { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; border-top: none; }
-  .cj-fact { border-top: 1px solid rgba(242,238,234,0.1); }
-  .cj-scene-reveal { justify-content: flex-start; padding-top: 110px; overflow-y: auto; }
+  .cj-fact { border-top: 1px solid rgba(242,238,234,0.1); padding: 16px 0; }
+  .cj-scene-reveal { justify-content: flex-start; padding-top: 96px; padding-bottom: 24px; overflow: visible; }
+  .cj-reveal-copy { max-width: 640px; }
 }
 @media (max-width: 900px) {
   .cj-door-frame { width: min(82vw, 440px); height: min(48vh, 500px); min-height: 300px; }
@@ -1597,7 +1599,7 @@ figure { margin: 0; }
   border: 1px solid rgba(242,238,234,0.1);
   box-shadow: 0 30px 90px rgba(0,0,0,0.35);
 }
-.about-media-parallax { position: absolute; inset: -8% 0; }
+.about-media-parallax { position: absolute; inset: -8% 0; will-change: transform; }
 .about-media-video { width: 100%; height: 100%; object-fit: cover; filter: saturate(0.2) brightness(0.62) contrast(1.08); }
 .about-media-overlay {
   position: absolute; inset: 0;
@@ -1693,3 +1695,12 @@ figure { margin: 0; }
 
 /* hide old decorative elements if any remain */
 .social-wordmark, .social-orbit-wrap, .about-sticky-col, .about-visual-ring, .about-visual-lines, .about-visual-core, .about-sticky-visual, .finale-spiral-bg, .finale-halo { display: none !important; }
+
+
+
+
+
+
+
+
+

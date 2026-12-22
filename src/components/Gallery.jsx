@@ -99,18 +99,30 @@ export default function Gallery() {
 
   useGSAP(() => {
     if (reduced) return;
-    gsap.utils.toArray('.gallery-card').forEach((card) => {
-      gsap.fromTo(card, { y: 70, opacity: 0 }, {
-        y: 0, opacity: 1, duration: 1, ease: 'power3.out',
-        scrollTrigger: { trigger: card, start: 'top 88%' },
+    const ctx = gsap.context(() => {
+      const headTl = gsap.timeline({
+        defaults: { ease: 'power3.out' },
+        scrollTrigger: { trigger: '.gallery-head', start: 'top 78%', once: true },
       });
-      const media = card.querySelector('.gallery-media');
-      if (media) gsap.to(media, { yPercent: -8, ease: 'none', scrollTrigger: { trigger: card, start: 'top bottom', end: 'bottom top', scrub: true } });
-    });
-    gsap.fromTo('.gallery-head .line > span', { yPercent: 110 }, {
-      yPercent: 0, stagger: 0.1, duration: 1, ease: 'power3.out',
-      scrollTrigger: { trigger: '.gallery-head', start: 'top 82%' },
-    });
+      headTl.fromTo('.gallery-label', { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.6 })
+        .fromTo('.gallery-head .line > span', { yPercent: 115 }, { yPercent: 0, stagger: 0.1, duration: 1 }, 0.05)
+        .fromTo('.gallery-head-note', { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.8 }, 0.2);
+
+      ScrollTrigger.batch('.gallery-card', {
+        start: 'top 86%',
+        once: true,
+        onEnter: (batch) => gsap.fromTo(batch,
+          { autoAlpha: 0, y: 50 },
+          { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.12, ease: 'power3.out', overwrite: true }
+        ),
+      });
+
+      gsap.utils.toArray('.gallery-card').forEach((card) => {
+        const media = card.querySelector('.gallery-media');
+        if (media) gsap.fromTo(media, { yPercent: -5 }, { yPercent: 5, ease: 'none', scrollTrigger: { trigger: card, start: 'top bottom', end: 'bottom top', scrub: true } });
+      });
+    }, root);
+    return () => ctx.revert();
   }, { scope: root, dependencies: [reduced] });
 
   const activeItem = active === null ? null : items[active];
@@ -120,7 +132,7 @@ export default function Gallery() {
       <div className="container-shell">
         <div className="gallery-head">
           <div>
-            <span className="label">03 / Visual discovery</span>
+            <span className="label gallery-label">03 / Visual discovery</span>
             <h2 className="display">
               <span className="line"><span>A GLIMPSE INTO</span></span>
               <span className="line"><span>THE <em>UNEXPECTED.</em></span></span>
@@ -210,3 +222,5 @@ export default function Gallery() {
     </section>
   );
 }
+
+

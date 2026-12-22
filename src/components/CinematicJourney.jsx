@@ -96,7 +96,7 @@ export default function CinematicJourney() {
       tl.to('.cj-scene-arrival', { scale: isMobile ? 1.6 : 2.2, opacity: 0, duration: 1.1, ease: 'power2.in' }, 0.95)
         .set('.cj-inside', { pointerEvents: 'auto' }, 1.0)
         .to('.cj-inside', { opacity: 1, duration: 0.8, ease: 'power2.out' }, 0.95)
-        .fromTo('.cj-inside-tunnel', { scale: 0.55, z: -200 }, { scale: 1, z: 0, duration: 1.1, ease: 'power2.out' }, 0.95)
+        .fromTo('.cj-inside-tunnel', { scale: 0.55 }, { scale: 1, duration: 1.1, ease: 'power2.out' }, 0.95)
         .fromTo('.cj-inside-content', { opacity: 0, y: 70, filter: 'blur(10px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.9, ease: 'power3.out' }, 1.25);
 
       // SCENE 4: brand reveal holds then gives way to details
@@ -106,18 +106,21 @@ export default function CinematicJourney() {
         .to('.cj-inside-content', { y: -40, opacity: 0, duration: 0.7, ease: 'power2.in' }, 2.45);
 
       // SCENE 5: experience reveal / key facts
-      tl.fromTo('.cj-scene-reveal', { opacity: 0 }, { opacity: 1, duration: 0.6 }, 2.55)
+      tl.fromTo('.cj-scene-reveal', { opacity: 0 }, { opacity: 1, duration: 0.55 }, 2.55)
         .fromTo('.cj-reveal-title .cj-line > span', { yPercent: 115 }, { yPercent: 0, stagger: 0.08, duration: 0.8, ease: 'power3.out' }, 2.65)
         .fromTo('.cj-reveal-copy', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.7 }, 2.95)
         .fromTo('.cj-fact', { opacity: 0, y: 28 }, { opacity: 1, y: 0, stagger: 0.1, duration: 0.6, ease: 'power3.out' }, 3.05)
         .fromTo('.cj-reveal-cta', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.6 }, 3.35);
 
-      // gentle drift on the inside grid during the hold
-      tl.to('.cj-inside-video-wrap', { scale: 1.08, duration: 2.5, ease: 'none' }, 1.0);
+      // gentle drift on the inside video during the hold
+      tl.to('.cj-inside-video-wrap', { scale: 1.08, duration: 2.8, ease: 'none' }, 1.0);
 
-      // exit: hand off to the rest of the page
-      tl.to('.cj-scene-reveal', { opacity: 0, scale: 0.96, duration: 0.6, ease: 'power2.in' }, 4.0)
-        .to('.cj-inside', { opacity: 0.35, duration: 0.6 }, 4.0);
+      // exit: clean handoff to the next section (no ghosted overlay)
+      tl.to('.cj-reveal-footer', { opacity: 0, duration: 0.25, ease: 'power1.out' }, 3.9)
+        .to('.cj-scene-reveal', { autoAlpha: 0, y: -24, duration: 0.7, ease: 'power2.inOut' }, 4.0)
+        .to('.cj-inside-content', { opacity: 0, duration: 0.4, ease: 'power2.out' }, 4.0)
+        .to('.cj-inside', { autoAlpha: 0, duration: 0.7, ease: 'power2.inOut' }, 4.2)
+        .set('.cj-inside', { pointerEvents: 'none' }, 4.85);
     }, root);
 
     return () => ctx.revert();
@@ -317,3 +320,5 @@ export default function CinematicJourney() {
     </section>
   );
 }
+
+

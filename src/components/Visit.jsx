@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { MapPin, Clock4, MessageCircle, Navigation, Camera, Phone } from 'lucide-react';
 import { BUSINESS } from '../data.js';
 import { usePrefersReducedMotion } from '../hooks/useMedia.js';
 import BookingForm from './BookingForm.jsx';
+
+gsap.registerPlugin(ScrollTrigger);
 
 function useLagosTime() {
   const [now, setNow] = useState(() => new Date());
@@ -21,48 +24,34 @@ function useLagosTime() {
   const mins = Number(parts.hour) * 60 + Number(parts.minute);
   let open = false;
   if (todayHours && !todayHours.closed) {
-    const match = todayHours.time.match(/(\d+):(\d+)\s*(AM|PM)\s*–\s*(\d+):(\d+)\s*(AM|PM)/);
+    const match = todayHours.time.match(/(\d+):(\d+)\s*(AM|PM)\s*[–-]\s*(\d+):(\d+)\s*(AM|PM)/i);
     if (match) {
-      let [, sh, sm, sap, eh, em, eap] = match;
-      let s = (Number(sh) % 12) * 60 + Number(sm); if (sap === 'PM') s += 720;
-      let e = (Number(eh) % 12) * 60 + Number(em); if (eap === 'PM') e += 720;
-      open = mins >= s && mins < e;
+      const to24 = (h, m, ap) => { let hh = Number(h) % 12; if (ap.toUpperCase() === 'PM') hh += 12; return hh * 60 + Number(m); };
+      open = mins >= to24(match[1], match[2], match[3]) && mins < to24(match[4], match[5], match[6]);
     }
   }
-  return { open, label: `${parts.weekday} ${parts.hour}:${parts.minute} (Lagos)`, today };
+  return { open, today, text: todayHours ? (todayHours.closed ? 'Closed today' : todayHours.time) : '' };
 }
 
 export default function Visit() {
   const root = useRef(null);
+  const status = useLagosTime();
   const reduced = usePrefersReducedMotion();
-  const [mapVisible, setMapVisible] = useState(false);
-  const mapRef = useRef(null);
-  const { open, label } = useLagosTime();
-
-  useEffect(() => {
-    const el = mapRef.current;
-    if (!el) return;
-    const io = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) { setMapVisible(true); io.disconnect(); }
-    }, { rootMargin: '200px' });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
 
   useGSAP(() => {
     if (reduced) return;
-    gsap.fromTo('.visit-title', { opacity: 0, y: 40 }, {
-      opacity: 1, y: 0, duration: 1, ease: 'power3.out',
-      scrollTrigger: { trigger: root.current, start: 'top 80%' },
-    });
-    gsap.fromTo('.visit-info-block', { opacity: 0, y: 40 }, {
-      opacity: 1, y: 0, duration: 0.8, stagger: 0.1, ease: 'power3.out',
-      scrollTrigger: { trigger: '.visit-info', start: 'top 85%' },
-    });
-    gsap.fromTo('.visit-map', { opacity: 0, scale: 0.96 }, {
-      opacity: 1, scale: 1, duration: 1, ease: 'power3.out',
-      scrollTrigger: { trigger: '.visit-map', start: 'top 88%' },
-    });
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({
+        defaults: { ease: 'power3.out' },
+        scrollTrigger: { trigger: root.current, start: 'top 74%', once: true },
+      });
+      tl.fromTo('.visit-label', { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.6 })
+        .fromTo('.visit-title', { autoAlpha: 0, y: 34 }, { autoAlpha: 1, y: 0, duration: 0.9 }, 0.05)
+        .fromTo('.visit-info-block', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, stagger: 0.08, duration: 0.7 }, 0.2)
+        .fromTo('.visit-map-wrap', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.9 }, 0.2)
+        .fromTo('.booking-section', { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: 0.9 }, 0.45);
+    }, root);
+    return () => ctx.revert();
   }, { scope: root, dependencies: [reduced] });
 
   return (
@@ -70,88 +59,87 @@ export default function Visit() {
       <div className="container-shell">
         <div className="visit-head">
           <div>
-            <span className="label">06 / Visit information</span>
-            <h2 className="visit-title display">FIND YOUR WAY<br /><em>INTO THE ILLUSION.</em></h2>
+            <span className="label visit-label">06 / Visit &amp; contact</span>
+            <h2 className="display visit-title">FIND US IN <em>OWERRI.</em></h2>
           </div>
-          <div className={`open-status ${open ? 'is-open' : ''}`}>
-            <span className="status-dot" />
-            <span>{open ? 'Open now' : 'Currently closed'}</span>
-            <small>{label}</small>
+          <div className={`open-status ${status.open ? 'is-open' : ''}`} aria-live="polite">
+            <span className="status-dot" aria-hidden="true" />
+            <span>{status.open ? 'Open now' : 'Currently closed'}</span>
+            <small>{status.today} · {status.text}</small>
           </div>
         </div>
 
         <div className="visit-layout">
           <div className="visit-info">
-            <article className="visit-info-block">
-              <div className="info-icon"><MapPin size={21} strokeWidth={1.5} aria-hidden="true" /></div>
+            <div className="visit-info-block">
+              <div className="info-icon"><MapPin size={22} strokeWidth={1.5} aria-hidden="true" /></div>
               <div>
-                <h3>Address</h3>
-                <p>{BUSINESS.addressLine}</p>
-                <a href={BUSINESS.mapLink} target="_blank" rel="noopener noreferrer" className="text-link">Get directions <Navigation size={14} aria-hidden="true" /></a>
+                <h3>Location</h3>
+                <p>{BUSINESS.address}</p>
+                <a className="text-link" href={BUSINESS.mapLink} target="_blank" rel="noopener noreferrer">
+                  Open in Google Maps <Navigation size={14} aria-hidden="true" />
+                </a>
               </div>
-            </article>
+            </div>
 
-            <article className="visit-info-block">
-              <div className="info-icon"><Clock4 size={21} strokeWidth={1.5} aria-hidden="true" /></div>
+            <div className="visit-info-block">
+              <div className="info-icon"><Clock4 size={22} strokeWidth={1.5} aria-hidden="true" /></div>
               <div className="visit-hours">
                 <h3>Opening hours</h3>
                 <ul>
                   {BUSINESS.hours.map((h) => (
                     <li key={h.day} className={h.closed ? 'is-closed' : ''}>
-                      <span>{h.day}</span><span>{h.time}</span>
+                      <span>{h.day}</span>
+                      <span>{h.time}</span>
                     </li>
                   ))}
                 </ul>
               </div>
-            </article>
+            </div>
 
-            <article className="visit-info-block">
-              <div className="info-icon"><MessageCircle size={21} strokeWidth={1.5} aria-hidden="true" /></div>
+            <div className="visit-info-block">
+              <div className="info-icon"><MessageCircle size={22} strokeWidth={1.5} aria-hidden="true" /></div>
               <div>
-                <h3>Visits &amp; bookings</h3>
-                <p>Walk-in visitors are welcome. Advance bookings are arranged through WhatsApp. Payment is made at the venue.</p>
-                <a
-                  className="btn-primary visit-whatsapp"
-                  href={`https://wa.me/${BUSINESS.whatsappNumber}?text=${encodeURIComponent('Hello Urban Illusion Arena, I would like to enquire about visiting the arena. Please share the booking details.')}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <MessageCircle size={16} aria-hidden="true" /> Chat on WhatsApp
+                <h3>Book / contact</h3>
+                <p>Walk-ins are welcome. For the smoothest experience, send us a WhatsApp message before you come.</p>
+                <p><a href={BUSINESS.telLink}><Phone size={14} aria-hidden="true" style={{display:'inline', verticalAlign:'-2px'}} /> {BUSINESS.phoneDisplay}</a></p>
+                <a className="btn-primary visit-whatsapp" href={BUSINESS.whatsappLink()} target="_blank" rel="noopener noreferrer">
+                  <MessageCircle size={17} aria-hidden="true" /> Chat on WhatsApp
                 </a>
               </div>
-            </article>
+            </div>
 
-            <article className="visit-info-block visit-contact">
-              <div className="info-icon"><Phone size={21} strokeWidth={1.5} aria-hidden="true" /></div>
+            <div className="visit-info-block">
+              <div className="info-icon"><Camera size={22} strokeWidth={1.5} aria-hidden="true" /></div>
               <div>
-                <h3>Contact</h3>
-                <p><a href={`tel:${BUSINESS.phone}`}>{BUSINESS.phoneDisplay}</a></p>
-                <p><a href={`mailto:${BUSINESS.email}`}>{BUSINESS.email}</a></p>
+                <h3>Follow the story</h3>
+                <p>See moments, updates and announcements on social.</p>
                 <div className="contact-social">
-                  <a href={BUSINESS.instagramUrl} target="_blank" rel="noopener noreferrer"><Camera size={16} aria-hidden="true" /> {BUSINESS.instagramHandle}</a>
-                  <a href={BUSINESS.facebookUrl} target="_blank" rel="noopener noreferrer">Facebook <Navigation size={13} aria-hidden="true" /></a>
+                  <a href={BUSINESS.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+                    @urbanillusionarena
+                  </a>
+                  <a href={BUSINESS.tiktok} target="_blank" rel="noopener noreferrer" aria-label="TikTok">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 7.5a4.5 4.5 0 01-3.3-1.43V15a6 6 0 11-5.2-5.95v2.67a3.33 3.33 0 103.2 3.33V2h2.3a4.5 4.5 0 003 4.04V7.5z"/></svg>
+                    TikTok
+                  </a>
                 </div>
               </div>
-            </article>
+            </div>
           </div>
 
           <div className="visit-map-wrap">
-            <div className="visit-map" ref={mapRef}>
-              {mapVisible ? (
-                <iframe
-                  title="Map showing the search area for Urban Illusion Arena, Mbari Street, Ikenegbu, Owerri"
-                  src={BUSINESS.mapEmbed}
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  allowFullScreen
-                />
-              ) : (
-                <div className="map-placeholder"><MapPin size={28} aria-hidden="true" /><span>Loading map…</span></div>
-              )}
-              <div className="map-overlay">
-                <span className="map-label">Owerri · Imo State · Nigeria</span>
-                <a href={BUSINESS.mapLink} target="_blank" rel="noopener noreferrer">Open in Google Maps <ArrowLink /></a>
-              </div>
+            <div className="visit-map">
+              <iframe
+                title="Urban Illusion Arena location on Google Maps"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                src={`https://www.google.com/maps?q=${encodeURIComponent(BUSINESS.address)}&output=embed`}
+              />
+            </div>
+            <div className="map-overlay">
+              <span className="map-label">{BUSINESS.shortAddress}</span>
+              <a href={BUSINESS.mapLink} target="_blank" rel="noopener noreferrer">Directions <Navigation size={13} aria-hidden="true" /></a>
             </div>
           </div>
         </div>
@@ -159,10 +147,10 @@ export default function Visit() {
         <div id="booking" className="booking-section">
           <div className="booking-head">
             <div>
-              <span className="label">Plan your visit</span>
-              <h2 className="display">START THE<br /><em>CONVERSATION.</em></h2>
+              <span className="label">Plan a visit</span>
+              <h2 className="display">BOOK YOUR <em>EXPERIENCE.</em></h2>
             </div>
-            <p>Tell us when you would like to come and how many of you there will be. We will prepare a message for WhatsApp.</p>
+            <p className="body-lg">Send a quick enquiry on WhatsApp. We'll confirm availability and help you plan your visit.</p>
           </div>
           <BookingForm />
         </div>
@@ -170,8 +158,3 @@ export default function Visit() {
     </section>
   );
 }
-
-function ArrowLink() {
-  return <Navigation size={14} aria-hidden="true" />;
-}
-
