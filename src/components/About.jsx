@@ -26,11 +26,11 @@ export default function About() {
         defaults: { ease: 'power3.out' },
         scrollTrigger: { trigger: root.current, start: 'top 72%', once: true },
       });
-      tl.fromTo('.about-label', { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.7 })
-        .fromTo('.about-title .line > span', { yPercent: 115 }, { yPercent: 0, stagger: 0.12, duration: 1.0 }, 0.05)
-        .fromTo('.about-media-frame', { autoAlpha: 0, y: 36, scale: 0.985 }, { autoAlpha: 1, y: 0, scale: 1, duration: 1.1 }, 0.15)
-        .fromTo('.about-lede', { autoAlpha: 0, y: 26 }, { autoAlpha: 1, y: 0, duration: 0.8 }, 0.35)
-        .fromTo('.about-pillar', { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, stagger: 0.1, duration: 0.75 }, 0.45);
+      tl.fromTo('.about-label', { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.7, immediateRender: false })
+        .fromTo('.about-title .line > span', { yPercent: 115 }, { yPercent: 0, stagger: 0.12, duration: 1.0, immediateRender: false }, 0.05)
+        .fromTo('.about-media-frame', { autoAlpha: 0, y: 36, scale: 0.985 }, { autoAlpha: 1, y: 0, scale: 1, duration: 1.1, immediateRender: false }, 0.15)
+        .fromTo('.about-lede', { autoAlpha: 0, y: 26 }, { autoAlpha: 1, y: 0, duration: 0.8, immediateRender: false }, 0.35)
+        .fromTo('.about-pillar', { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, stagger: 0.1, duration: 0.75, immediateRender: false }, 0.45);
 
       // gentle parallax on the media (contained, no layout shift)
       gsap.to('.about-media-parallax', {
@@ -106,3 +106,4 @@ export default function About() {
     </section>
   );
 }
+

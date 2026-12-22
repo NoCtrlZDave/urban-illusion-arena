@@ -20,11 +20,11 @@ export default function Finale() {
         defaults: { ease: 'power3.out' },
         scrollTrigger: { trigger: root.current, start: 'top 72%', once: true },
       });
-      tl.fromTo('.finale-label', { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.6 })
-        .fromTo('.finale-line > span', { yPercent: 115 }, { yPercent: 0, stagger: 0.12, duration: 1.1 }, 0.05)
-        .fromTo('.finale-desc', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.8 }, 0.25)
-        .fromTo('.finale-actions', { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.7 }, 0.4)
-        .fromTo('.finale-tagline', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8 }, 0.55);
+      tl.fromTo('.finale-label', { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.6, immediateRender: false })
+        .fromTo('.finale-line > span', { yPercent: 115 }, { yPercent: 0, stagger: 0.12, duration: 1.1, immediateRender: false }, 0.05)
+        .fromTo('.finale-desc', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.8, immediateRender: false }, 0.25)
+        .fromTo('.finale-actions', { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.7, immediateRender: false }, 0.4)
+        .fromTo('.finale-tagline', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8, immediateRender: false }, 0.55);
 
       gsap.to('.finale-media-parallax', {
         yPercent: -10, ease: 'none',
@@ -74,4 +74,5 @@ export default function Finale() {
     </section>
   );
 }
+
 

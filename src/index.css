@@ -1028,15 +1028,44 @@ figure { margin: 0; }
   border-bottom: none;
   background: #050d10;
   box-shadow: 0 0 0 1px rgba(47,214,198,0.08), 0 30px 100px rgba(0,0,0,0.65), 0 0 120px rgba(47,214,198,0.10);
+  overflow: visible;
+}
+/* World revealed behind the opening doors */
+.cj-door-world {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: #031214;
+}
+.cj-door-world-video {
+  width: 100%; height: 100%; object-fit: cover;
+  filter: saturate(0.55) brightness(0.72) contrast(1.05);
+  transform: scale(1.03);
+}
+.cj-door-world-overlay {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 45%, rgba(47,214,198,0.20), transparent 70%),
+    linear-gradient(180deg, rgba(2,10,12,0.25) 0%, rgba(2,10,12,0.05) 40%, rgba(2,10,12,0.55) 100%);
 }
 .cj-door {
   position: relative;
   flex: 1;
   transform-style: preserve-3d;
   will-change: transform;
+  z-index: 2;
 }
 .cj-door-left { transform-origin: left center; }
 .cj-door-right { transform-origin: right center; }
+.cj-door-edge {
+  position: absolute;
+  top: 0; bottom: 0; width: 10px;
+  background: linear-gradient(90deg, #1f2a2c, #0a1214);
+  opacity: 0.85;
+}
+.cj-door-left .cj-door-edge { right: -2px; box-shadow: inset -2px 0 4px rgba(0,0,0,0.6); }
+.cj-door-right .cj-door-edge { left: -2px; box-shadow: inset 2px 0 4px rgba(0,0,0,0.6); }
 .cj-door-panel {
   position: absolute;
   inset: 0;
@@ -1171,8 +1200,10 @@ figure { margin: 0; }
   font-weight: 600;
   letter-spacing: 0.28em;
   text-transform: uppercase;
-  color: #9bb0b1;
+  color: #d5e7e8;
+  text-shadow: 0 0 24px rgba(47,214,198,0.18);
 }
+.cj-scroll-hint-main { color: #e8f4f4; letter-spacing: 0.34em; }
 .cj-scroll-hint-track {
   width: 1px;
   height: 38px;
@@ -1703,4 +1734,23 @@ figure { margin: 0; }
 
 
 
+
+
+
+/* Safety: ensure animated content is visible by default (GSAP handles reveals when active) */
+.about-label, .about-lede, .about-media-frame, .about-pillar,
+.gallery-label, .gallery-head-note, .gallery-card,
+.social-label, .social-title, .social-sub, .social-audience, .social-video-frame,
+.tickets-label, .tickets-title, .tickets-head-note, .ticket-card, .ticket-side,
+.visit-label, .visit-title, .visit-info-block, .visit-map-wrap, .booking-section,
+.finale-label, .finale-desc, .finale-actions, .finale-tagline { opacity: 1; transform: none; visibility: visible; }
+
+@media (prefers-reduced-motion: reduce) {
+  .about-label, .about-lede, .about-media-frame, .about-pillar,
+  .gallery-label, .gallery-head-note, .gallery-card,
+  .social-label, .social-title, .social-sub, .social-audience, .social-video-frame,
+  .tickets-label, .tickets-title, .tickets-head-note, .ticket-card, .ticket-side,
+  .visit-label, .visit-title, .visit-info-block, .visit-map-wrap, .booking-section,
+  .finale-label, .finale-desc, .finale-actions, .finale-tagline { opacity: 1 !important; transform: none !important; visibility: visible !important; }
+}
 

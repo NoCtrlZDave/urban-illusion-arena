@@ -45,11 +45,11 @@ export default function Visit() {
         defaults: { ease: 'power3.out' },
         scrollTrigger: { trigger: root.current, start: 'top 74%', once: true },
       });
-      tl.fromTo('.visit-label', { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.6 })
-        .fromTo('.visit-title', { autoAlpha: 0, y: 34 }, { autoAlpha: 1, y: 0, duration: 0.9 }, 0.05)
-        .fromTo('.visit-info-block', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, stagger: 0.08, duration: 0.7 }, 0.2)
-        .fromTo('.visit-map-wrap', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.9 }, 0.2)
-        .fromTo('.booking-section', { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: 0.9 }, 0.45);
+      tl.fromTo('.visit-label', { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.6, immediateRender: false })
+        .fromTo('.visit-title', { autoAlpha: 0, y: 34 }, { autoAlpha: 1, y: 0, duration: 0.9, immediateRender: false }, 0.05)
+        .fromTo('.visit-info-block', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, stagger: 0.08, duration: 0.7, immediateRender: false }, 0.2)
+        .fromTo('.visit-map-wrap', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.9, immediateRender: false }, 0.2)
+        .fromTo('.booking-section', { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: 0.9, immediateRender: false }, 0.45);
     }, root);
     return () => ctx.revert();
   }, { scope: root, dependencies: [reduced] });
@@ -158,3 +158,4 @@ export default function Visit() {
     </section>
   );
 }
+

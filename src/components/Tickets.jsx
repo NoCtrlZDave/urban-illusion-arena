@@ -20,11 +20,11 @@ export default function Tickets() {
         defaults: { ease: 'power3.out' },
         scrollTrigger: { trigger: root.current, start: 'top 76%', once: true },
       });
-      tl.fromTo('.tickets-label', { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.6 })
-        .fromTo('.tickets-title', { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 1.0 }, 0.05)
-        .fromTo('.tickets-head-note', { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.8 }, 0.2)
-        .fromTo('.ticket-card', { autoAlpha: 0, y: 50 }, { autoAlpha: 1, y: 0, duration: 1.0 }, 0.2)
-        .fromTo('.ticket-side', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, stagger: 0.1, duration: 0.7 }, 0.35);
+      tl.fromTo('.tickets-label', { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.6, immediateRender: false })
+        .fromTo('.tickets-title', { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 1.0, immediateRender: false }, 0.05)
+        .fromTo('.tickets-head-note', { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.8, immediateRender: false }, 0.2)
+        .fromTo('.ticket-card', { autoAlpha: 0, y: 50 }, { autoAlpha: 1, y: 0, duration: 1.0, immediateRender: false }, 0.2)
+        .fromTo('.ticket-side', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, stagger: 0.1, duration: 0.7, immediateRender: false }, 0.35);
 
       gsap.to('.ticket-glow', { scale: 1.15, opacity: 0.5, duration: 3.2, yoyo: true, repeat: -1, ease: 'sine.inOut' });
     }, root);
@@ -105,3 +105,4 @@ export default function Tickets() {
     </section>
   );
 }
+

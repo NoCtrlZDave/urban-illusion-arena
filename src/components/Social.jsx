@@ -25,11 +25,11 @@ export default function Social() {
         defaults: { ease: 'power3.out' },
         scrollTrigger: { trigger: root.current, start: 'top 74%', once: true },
       });
-      tl.fromTo('.social-label', { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.6 })
-        .fromTo('.social-title', { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 1.0 }, 0.05)
-        .fromTo('.social-sub', { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.8 }, 0.2)
-        .fromTo('.social-audience', { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, stagger: 0.1, duration: 0.75 }, 0.35)
-        .fromTo('.social-video-frame', { autoAlpha: 0, y: 30, scale: 0.985 }, { autoAlpha: 1, y: 0, scale: 1, duration: 1.0 }, 0.2);
+      tl.fromTo('.social-label', { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.6, immediateRender: false })
+        .fromTo('.social-title', { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 1.0, immediateRender: false }, 0.05)
+        .fromTo('.social-sub', { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.8, immediateRender: false }, 0.2)
+        .fromTo('.social-audience', { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, stagger: 0.1, duration: 0.75, immediateRender: false }, 0.35)
+        .fromTo('.social-video-frame', { autoAlpha: 0, y: 30, scale: 0.985 }, { autoAlpha: 1, y: 0, scale: 1, duration: 1.0, immediateRender: false }, 0.2);
 
       gsap.to('.social-video-parallax', {
         yPercent: -10, ease: 'none',
@@ -86,3 +86,4 @@ export default function Social() {
     </section>
   );
 }
+

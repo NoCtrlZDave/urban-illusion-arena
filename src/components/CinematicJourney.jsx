@@ -38,6 +38,7 @@ export default function CinematicJourney() {
   const root = useRef(null);
   const reduced = usePrefersReducedMotion();
   const isMobile = useMediaQuery('(max-width: 900px)');
+  const isSmall = useMediaQuery('(max-width: 560px)');
 
   useGSAP(() => {
     const ctx = gsap.context(() => {
@@ -81,16 +82,19 @@ export default function CinematicJourney() {
         },
       });
 
-      // SCENE 1 -> 2: invitation fades, doors open
-      tl.to('.cj-arrival-ui', { opacity: 0, y: -60, duration: 0.6, ease: 'power2.in' }, 0)
-        .to('.cj-door-left', { xPercent: -78, rotateY: isMobile ? 28 : 42, duration: 1.2, ease: 'power2.inOut' }, 0.15)
-        .to('.cj-door-right', { xPercent: 78, rotateY: isMobile ? -28 : -42, duration: 1.2, ease: 'power2.inOut' }, 0.15)
-        .to('.cj-door-frame', { scale: 1.08, duration: 1.2, ease: 'power1.inOut' }, 0.15)
-        .to('.cj-door-glow-pulse', { opacity: 1, scale: 1.4, duration: 0.8, ease: 'power2.out' }, 0.3)
-        .to('.cj-facade-copy', { opacity: 0, duration: 0.4 }, 0.1)
-        .to('.cj-door-seam', { opacity: 0, duration: 0.2 }, 0.35)
-        .to('.cj-scroll-hint', { opacity: 0, duration: 0.2 }, 0.1)
-        .set('.cj-scene-arrival', { pointerEvents: 'none' }, 0.9);
+      // SCENE 1 -> 2: invitation fades, doors physically open (hinged)
+      const doorOpen = isSmall ? 72 : isMobile ? 58 : 68;
+      const doorSwing = isSmall ? 58 : isMobile ? 62 : 72;
+      tl.to('.cj-arrival-ui', { opacity: 0, y: -60, duration: 0.55, ease: 'power2.in' }, 0)
+        .to('.cj-door-left', { xPercent: -doorOpen, rotateY: -doorSwing, z: 30, duration: 1.35, ease: 'power3.inOut' }, 0.12)
+        .to('.cj-door-right', { xPercent: doorOpen, rotateY: doorSwing, z: 30, duration: 1.35, ease: 'power3.inOut' }, 0.12)
+        .to('.cj-door-frame', { scale: 1.04, duration: 1.2, ease: 'power1.inOut' }, 0.12)
+        .to('.cj-door-glow-pulse', { opacity: 1, scale: 1.35, duration: 0.8, ease: 'power2.out' }, 0.28)
+        .to('.cj-door-inner-glow', { opacity: 1, scale: 1.1, duration: 0.9, ease: 'power2.out' }, 0.2)
+        .to('.cj-facade-copy', { opacity: 0, duration: 0.35 }, 0.1)
+        .to('.cj-door-seam', { opacity: 0, duration: 0.18 }, 0.32)
+        .to('.cj-scroll-hint', { opacity: 0, duration: 0.2 }, 0.05)
+        .set('.cj-scene-arrival', { pointerEvents: 'none' }, 0.95);
 
       // SCENE 3: camera moves through the entrance
       tl.to('.cj-scene-arrival', { scale: isMobile ? 1.6 : 2.2, opacity: 0, duration: 1.1, ease: 'power2.in' }, 0.95)
@@ -115,12 +119,11 @@ export default function CinematicJourney() {
       // gentle drift on the inside video during the hold
       tl.to('.cj-inside-video-wrap', { scale: 1.08, duration: 2.8, ease: 'none' }, 1.0);
 
-      // exit: clean handoff to the next section (no ghosted overlay)
-      tl.to('.cj-reveal-footer', { opacity: 0, duration: 0.25, ease: 'power1.out' }, 3.9)
-        .to('.cj-scene-reveal', { autoAlpha: 0, y: -24, duration: 0.7, ease: 'power2.inOut' }, 4.0)
-        .to('.cj-inside-content', { opacity: 0, duration: 0.4, ease: 'power2.out' }, 4.0)
-        .to('.cj-inside', { autoAlpha: 0, duration: 0.7, ease: 'power2.inOut' }, 4.2)
-        .set('.cj-inside', { pointerEvents: 'none' }, 4.85);
+      // Soft settle (NO empty dark frame): keep the reveal/atmosphere visible
+      // so the pinned section releases naturally into the next section.
+      tl.to('.cj-reveal-footer', { opacity: 0, duration: 0.2, ease: 'power1.out' }, 3.9)
+        .to('.cj-scene-reveal', { y: -10, duration: 0.6, ease: 'power1.inOut' }, 4.0)
+        .to('.cj-inside-video-wrap', { scale: 1.08, duration: 0.6, ease: 'none' }, 4.0);
     }, root);
 
     return () => ctx.revert();
@@ -132,10 +135,12 @@ export default function CinematicJourney() {
     if (el) el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
   };
 
-  const scrollToAbout = (e) => {
+  const scrollToEnter = (e) => {
     e.preventDefault();
-    const el = document.getElementById('about');
-    if (el) el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+    // Nudge the user into the pinned scroll sequence (door opens on scroll).
+    const start = root.current?.offsetTop ?? 0;
+    const target = start + window.innerHeight * 0.9;
+    window.scrollTo({ top: target, behavior: reduced ? 'auto' : 'smooth' });
   };
 
   return (
@@ -183,11 +188,22 @@ export default function CinematicJourney() {
               </div>
 
               <div className="cj-doors" aria-hidden="true">
+                <div className="cj-door-world" aria-hidden="true">
+                  <img
+                    src="/assets/videos/ambient-tunnel-poster.jpg"
+                    alt=""
+                    className="cj-door-world-video"
+                    loading="eager"
+                    decoding="async"
+                  />
+                  <div className="cj-door-world-overlay" />
+                </div>
                 <div className="cj-door cj-door-left">
                   <div className="cj-door-panel">
                     <div className="cj-door-panel-inner" />
                     <div className="cj-door-handle" />
                     <div className="cj-door-etch cj-door-etch--spiral" />
+                    <div className="cj-door-edge" />
                   </div>
                 </div>
                 <div className="cj-door cj-door-right">
@@ -195,6 +211,7 @@ export default function CinematicJourney() {
                     <div className="cj-door-panel-inner" />
                     <div className="cj-door-handle" />
                     <div className="cj-door-etch cj-door-etch--spiral" />
+                    <div className="cj-door-edge" />
                   </div>
                 </div>
                 <div className="cj-door-seam" />
@@ -207,8 +224,8 @@ export default function CinematicJourney() {
             </div>
 
             <div className="cj-enter-cta">
-              <a className="btn-primary cj-enter-btn" href="#about" onClick={scrollToAbout}>
-                Enter the arena <ArrowUpRight size={17} aria-hidden="true" />
+              <a className="btn-primary cj-enter-btn" href="#about" onClick={scrollToEnter}>
+                Scroll to enter <ArrowUpRight size={17} aria-hidden="true" />
               </a>
               <p className="cj-enter-note">Scroll to open the doors and step inside.</p>
             </div>
@@ -320,5 +337,10 @@ export default function CinematicJourney() {
     </section>
   );
 }
+
+
+
+
+
 
 

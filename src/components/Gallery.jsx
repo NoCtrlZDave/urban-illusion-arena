@@ -104,16 +104,15 @@ export default function Gallery() {
         defaults: { ease: 'power3.out' },
         scrollTrigger: { trigger: '.gallery-head', start: 'top 78%', once: true },
       });
-      headTl.fromTo('.gallery-label', { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.6 })
-        .fromTo('.gallery-head .line > span', { yPercent: 115 }, { yPercent: 0, stagger: 0.1, duration: 1 }, 0.05)
-        .fromTo('.gallery-head-note', { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.8 }, 0.2);
+      headTl.fromTo('.gallery-label', { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.6, immediateRender: false })
+        .fromTo('.gallery-head .line > span', { yPercent: 115 }, { yPercent: 0, stagger: 0.1, duration: 1, immediateRender: false }, 0.05)
+        .fromTo('.gallery-head-note', { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.8, immediateRender: false }, 0.2);
 
       ScrollTrigger.batch('.gallery-card', {
         start: 'top 86%',
         once: true,
-        onEnter: (batch) => gsap.fromTo(batch,
-          { autoAlpha: 0, y: 50 },
-          { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.12, ease: 'power3.out', overwrite: true }
+        onEnter: (batch) => gsap.to(batch,
+          { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.12, ease: 'power3.out', overwrite: true, startAt: { autoAlpha: 0, y: 50 } }
         ),
       });
 
@@ -222,5 +221,6 @@ export default function Gallery() {
     </section>
   );
 }
+
 
 
