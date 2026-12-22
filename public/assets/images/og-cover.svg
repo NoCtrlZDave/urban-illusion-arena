@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="70%"><stop stop-color="#0d3a3a"/><stop offset="1" stop-color="#040b0d"/></radialGradient>
+    <linearGradient id="s" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7ff2e6"/><stop offset="1" stop-color="#35a7ff"/></linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <g opacity="0.35" fill="none" stroke="url(#s)">
+    <path d="M600 315 C600 265 700 265 700 315 C700 400 480 400 480 305 C480 180 820 180 820 315 C820 480 360 480 360 300 C360 100 940 100 940 315" stroke-width="3" transform="rotate(-16 600 315)"/>
+  </g>
+  <text x="80" y="270" fill="#f2eeea" font-family="Arial, sans-serif" font-size="86" font-weight="700" letter-spacing="-3">URBAN ILLUSION</text>
+  <text x="80" y="370" fill="#2fd6c6" font-family="Arial, sans-serif" font-size="86" font-weight="700" letter-spacing="-3">ARENA</text>
+  <text x="84" y="450" fill="#a8b7b8" font-family="Arial, sans-serif" font-size="30" letter-spacing="2">Lost in illusion, found in fun. · Owerri, Nigeria</text>
+</svg>
